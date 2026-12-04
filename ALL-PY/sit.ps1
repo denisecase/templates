@@ -2,31 +2,50 @@
 
 <#
 ============================================================
-sit.ps1 (ALL-PY-REPOS)
+sit.ps1 (ALL-PY-SRC-REPOS)
 ============================================================
-Updated: 2026-09-18
+Updated: 2026-12-04
 
-Situate dependencies, lint, test, and build docs.
-For Python tooling repos only.
+This is a PowerShell script for managing
+the development environment of the project.
 
-Run with:
+PowerShell (pwsh) is available for all major operating systems
+and is a popular terminal for developers.
+
+To get situated, run this script in your PowerShell terminal:
+
 .\sit.ps1
+
 #>
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-uv self update
-uv python install
-uv lock --upgrade
-uv sync
+function Invoke-Step {
+    param([scriptblock]$Cmd)
+    & $Cmd
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "FAILED (exit $LASTEXITCODE): $Cmd" -ForegroundColor Red
+        exit $LASTEXITCODE
+    }
+}
 
-uvx prek install --force
-uvx prek update
+Invoke-Step { uv python install }
+Invoke-Step { uv lock --upgrade }
+Invoke-Step { uv sync }
+Invoke-Step { uv audit }
 
-git add -A
+# set up git hooks
+Invoke-Step {uvx prek install --force}
+Invoke-Step {uvx prek update}
+
+# run git hooks (first pass may correct files)
+Invoke-Step { git add -A }
 uvx prek run --all-files
-# repeat if changes were made
-uvx prek run --all-files
 
-Write-Host "All commands executed successfully."
+# stage corrections and require a successful second pass
+Invoke-Step { git add -A }
+Invoke-Step { uvx prek run --all-files }
+
+Write-Host "All commands executed successfully." -ForegroundColor Green
+Write-Host "Review all changes before pushing." -ForegroundColor Green

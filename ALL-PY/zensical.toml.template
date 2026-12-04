@@ -4,7 +4,6 @@
 # Updated: 2026-10-24
 #
 # REQ: Python tooling only (no src) repositories SHOULD provide documentation configuration.
-# BUT Do not need mkdocs plugs used for src/ api generation.
 # pyproject.toml needs only zensical.
 # WHY: Centralizes project documentation configuration.
 

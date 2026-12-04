@@ -1,29 +1,85 @@
 # ============================================================
-# pyproject.toml (ALL-PY-REPOS)
+# pyproject.toml
 # ============================================================
-# Updated: 2026-06-27
-# REQ.PYTHON: Python projects SHOULD include pyproject.toml as the single source of truth.
-# WHY: Centralizes Python tooling configuration even when the repo is not a package.
+# Updated 2026-11-19 to follow Python packaging best practices.
+# See: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
+# Validate:
+# uvx --with packaging validate-pyproject pyproject.toml
+
+# ============================================================
+# === PROJECT ===
+# ============================================================
+# Standard [project] field order:
+# 1. Identity:     name, version (or dynamic), description, readme
+# 2. Attribution:  requires-python, license-files, authors
+# 3. Discovery:    keywords, classifiers
+# 4. Runtime:      dependencies, optional-dependencies
+# 5. Links:        urls.*
+# 6. Entry points: scripts.*
 
 [project]
+# === 1. PROJECT IDENTITY ===
 name = "templates"
 version = "0.1.0"
-readme = "README.md"
-requires-python = ">=3.14"
-license = "MIT"
-authors = [{ name = "Denise Case" }]
 description = "Canonical repository baseline templates and tooling checks."
+
+# === 2. PROJECT ATTRIBUTION ===
+requires-python = ">=3.15"
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+authors = [{ name = "Denise Case" }]
+
+# === 3. PROJECT DISCOVERY ===
+keywords = ["automation"]
+
+# === 4. PROJECT RUNTIME ===
+# REQ: Keep runtime dependencies minimal.
+# OBS: This toolkit uses only the Python standard library.
 dependencies = []
 
-[dependency-groups]
-dev = ["pre-commit"]
-docs = ["zensical"]
+# === 5. PROJECT URLS ===
+urls.Changelog = "https://github.com/pup-pack/templates/blob/main/CHANGELOG.md"
+urls.Documentation = "https://pup-pack.github.io/templates/"
+urls.Homepage = "https://github.com/pup-pack/templates"
+urls.Issues = "https://github.com/pup-pack/templates/issues"
+urls.Repository = "https://github.com/pup-pack/templates"
+
+# === 6. PROJECT SCRIPTS ===
 
 # ============================================================
-# SECTION 2: TOOL CONFIGURATION
+# === DEPENDENCY GROUPS ===
 # ============================================================
+
+[dependency-groups]
+# WHY: Development dependencies support maintaining and validating the project
+# but are not runtime dependencies or optional features of the published package.
+
+dev = [
+    # REQ.DEV.DEPS: External packages used for linting, testing, type checking, etc.
+    "pytest",     # WHY: Test framework for unit and integration tests.
+    "pytest-cov", # WHY: Test coverage reporting for quality metrics and CI gating.
+    "ruff",       # WHY: Fast linting and formatting for Python code.
+    "ty",         # WHY: Type checking for static analysis and type safety.
+]
+docs = [
+    # REQ.DOCS.DEPS: External packages used to generate project documentation.
+    "mkdocstrings[python]", # WHY: Auto-generate API docs from docstrings.
+    "zensical",
+]
+
+# ============================================================
+# === TOOLS ===
+# ============================================================
+
+# === TOOL: UV ===
 
 [tool.uv]
+# WHY: Install all dependency groups defined by this repository by default.
+# This keeps the canonical setup command identical across project types while
+# allowing each repository to declare only the tooling it actually needs.
+default-groups = "all"
+
 # REQ: Disable package mode for tooling-only repositories.
 # WHY: This repository is not intended to be built or published as a Python package.
 package = false
