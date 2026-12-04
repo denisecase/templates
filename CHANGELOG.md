@@ -107,7 +107,7 @@ git push origin :refs/tags/vX.Y.Z
 
 ## Links
 
-[Unreleased]: https://github.com/structural-explainability/se-pilot-identity-preservation-cryptographic-migration/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/structural-explainability/se-pilot-identity-preservation-cryptographic-migration/releases/tag/v0.1.0
+[Unreleased]: https://github.com/pup-pack/templates/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/pup-pack/templates/releases/tag/v0.1.0
 
 <!-- markdownlint-enable MD024 -->
